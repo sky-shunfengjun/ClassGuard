@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="icon.png" width="128" alt="ClassGuard 图标">
+  <img src="https://raw.githubusercontent.com/sky-shunfengjun/ClassGuard/main/icon.png" width="128" alt="ClassGuard 图标">
 </p>
 
 <h1 align="center">ClassGuard 离班助手</h1>

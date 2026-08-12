@@ -9,7 +9,13 @@ description: 下课一段时间后，将自动检查 USB 设备是否已弹出�
 url: https://github.com/sky-shunfengjun/ClassGuard
 author: sky-shunfengjun
 entranceAssembly: ClassGuard.dll
-version: 1.0.0.0
+version: 1.0.1.0
 apiVersion: 2.1.0.1
+icon: icon.png
+readme: README.md
+repoOwner: sky-shunfengjun
+repoName: ClassGuard
+assetsRoot: main
+artifactName: ClassGuard.cipx
 supportedOSPlatforms:
   - Windows
