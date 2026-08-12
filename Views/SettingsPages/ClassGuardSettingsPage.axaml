@@ -1,0 +1,186 @@
+<ci:SettingsPageBase
+    x:Class="ClassGuard.Views.SettingsPages.ClassGuardSettingsPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:ci="http://classisland.tech/schemas/xaml/core"
+    xmlns:fa="clr-namespace:FluentAvalonia.UI.Controls;assembly=FluentAvalonia"
+    mc:Ignorable="d">
+    <ScrollViewer>
+        <StackPanel Classes="settings-container animated-intro">
+            <TextBlock Opacity="0.72"
+                       TextWrapping="Wrap"
+                       Text="下课一段时间后，将自动检查 USB 设备是否已弹出，以及指定软件是否仍在运行，避免教师离开教室前有所遗漏。" />
+            <Separator Margin="0 4" />
+
+            <fa:SettingsExpander IconSource="{ci:FluentIconSource &#xEF57;}"
+                                 Header="启用离班提醒"
+                                 Description="关闭后不再进行下课检查。">
+                <fa:SettingsExpander.Footer>
+                    <ToggleSwitch IsChecked="{Binding IsEnabled, Mode=TwoWay}" />
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+
+            <fa:SettingsExpander x:Name="ReminderModeExpander"
+                                 IconSource="{ci:FluentIconSource &#xE31C;}"
+                                 Header="提醒时机"
+                                 Description="选择下课后检查，或只在放学后检查。"
+                                 IsEnabled="{Binding IsEnabled}"
+                                 IsExpanded="True">
+                <fa:SettingsExpanderItem Content="每节课下课后检查"
+                                         Description="每次下课或放学后都安排一次检查。">
+                    <fa:SettingsExpanderItem.Footer>
+                        <RadioButton GroupName="ReminderMode"
+                                     IsChecked="{Binding IsEveryClassEndMode, Mode=TwoWay}" />
+                    </fa:SettingsExpanderItem.Footer>
+                </fa:SettingsExpanderItem>
+                <fa:SettingsExpanderItem Content="只在放学后检查"
+                                         Description="只在 ClassIsland 进入放学状态后检查。">
+                    <fa:SettingsExpanderItem.Footer>
+                        <RadioButton GroupName="ReminderMode"
+                                     IsChecked="{Binding IsAfterSchoolOnlyMode, Mode=TwoWay}" />
+                    </fa:SettingsExpanderItem.Footer>
+                </fa:SettingsExpanderItem>
+            </fa:SettingsExpander>
+
+            <fa:SettingsExpander x:Name="CheckTimeExpander"
+                                 IconSource="{ci:FluentIconSource &#xF361;}"
+                                 Header="检查时间"
+                                 Description="下课后延迟一段时间再读取当前状态。"
+                                 IsEnabled="{Binding IsEnabled}"
+                                 IsExpanded="True">
+                <fa:SettingsExpanderItem Content="下课后等待多久再开始检查"
+                                         Description="等待结束时才读取 U 盘和软件状态；可设置 0 到 3600 秒，默认 90 秒。">
+                    <fa:SettingsExpanderItem.Footer>
+                        <ci:Field MinWidth="150"
+                                  VerticalAlignment="Center"
+                                  Suffix="秒">
+                            <NumericUpDown Minimum="0"
+                                           Maximum="3600"
+                                           FormatString="0"
+                                           Value="{Binding DelaySeconds, Mode=TwoWay}" />
+                        </ci:Field>
+                    </fa:SettingsExpanderItem.Footer>
+                </fa:SettingsExpanderItem>
+            </fa:SettingsExpander>
+
+            <fa:SettingsExpander x:Name="CheckItemsExpander"
+                                 IconSource="{ci:FluentIconSource &#xE4B6;}"
+                                 Header="检查项目"
+                                 Description="选择需要检查的项目。"
+                                 IsEnabled="{Binding IsEnabled}"
+                                 IsExpanded="True">
+                <fa:SettingsExpanderItem Content="U 盘">
+                    <fa:SettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding CheckUsbDrive, Mode=TwoWay}" />
+                    </fa:SettingsExpanderItem.Footer>
+                </fa:SettingsExpanderItem>
+                <fa:SettingsExpanderItem Content="QQ">
+                    <fa:SettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding CheckQQ, Mode=TwoWay}" />
+                    </fa:SettingsExpanderItem.Footer>
+                </fa:SettingsExpanderItem>
+                <fa:SettingsExpanderItem Content="微信">
+                    <fa:SettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding CheckWeChat, Mode=TwoWay}" />
+                    </fa:SettingsExpanderItem.Footer>
+                </fa:SettingsExpanderItem>
+                <fa:SettingsExpanderItem Content="企业微信">
+                    <fa:SettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding CheckWeCom, Mode=TwoWay}" />
+                    </fa:SettingsExpanderItem.Footer>
+                </fa:SettingsExpanderItem>
+                <fa:SettingsExpanderItem Content="飞书">
+                    <fa:SettingsExpanderItem.Footer>
+                        <ToggleSwitch IsChecked="{Binding CheckFeishu, Mode=TwoWay}" />
+                    </fa:SettingsExpanderItem.Footer>
+                </fa:SettingsExpanderItem>
+                <fa:SettingsExpanderItem HorizontalContentAlignment="Stretch">
+                    <fa:SettingsExpanderItem.Content>
+                        <StackPanel Spacing="10">
+                            <TextBlock FontWeight="SemiBold" Text="自定义软件" />
+                            <TextBlock Opacity="0.65"
+                                       TextWrapping="Wrap"
+                                       Text="按 Windows 进程名称检查；自定义项目会在内置项目之后按添加顺序检查。" />
+                            <ItemsControl ItemsSource="{Binding CustomProcesses}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Padding="0,6">
+                                            <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+                                                <StackPanel VerticalAlignment="Center" Spacing="2">
+                                                    <TextBlock FontWeight="SemiBold"
+                                                               Text="{Binding DisplayName}" />
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Opacity="0.65" Text="进程：" />
+                                                        <TextBlock Opacity="0.65" Text="{Binding ProcessName}" />
+                                                        <TextBlock Opacity="0.65" Text=".exe" />
+                                                    </StackPanel>
+                                                </StackPanel>
+                                                <ToggleSwitch Grid.Column="1"
+                                                              Margin="8,0"
+                                                              VerticalAlignment="Center"
+                                                              IsChecked="{Binding IsEnabled, Mode=TwoWay}" />
+                                                <Button Grid.Column="2"
+                                                        Margin="4,0"
+                                                        VerticalAlignment="Center"
+                                                        Click="EditCustomProcessButton_OnClick"
+                                                        Content="修改" />
+                                                <Button Grid.Column="3"
+                                                        Margin="4,0,0,0"
+                                                        VerticalAlignment="Center"
+                                                        Click="DeleteCustomProcessButton_OnClick"
+                                                        Content="删除" />
+                                            </Grid>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Button HorizontalAlignment="Left"
+                                    Click="AddCustomProcessButton_OnClick"
+                                    Content="添加自定义软件" />
+                        </StackPanel>
+                    </fa:SettingsExpanderItem.Content>
+                </fa:SettingsExpanderItem>
+            </fa:SettingsExpander>
+
+            <fa:SettingsExpander x:Name="ExcludedSubjectsExpander"
+                                 IconSource="{ci:FluentIconSource &#xE316;}"
+                                 Header="排除课程"
+                                 Description="按当前档案的科目选择不需要执行离班检查的课程。"
+                                 IsEnabled="{Binding IsEnabled}"
+                                 IsExpanded="False">
+                <fa:SettingsExpanderItem HorizontalContentAlignment="Stretch">
+                    <fa:SettingsExpanderItem.Content>
+                        <StackPanel Spacing="12">
+                            <TextBlock Opacity="0.65"
+                                       TextWrapping="Wrap"
+                                       Text="勾选后，该科目下课或作为最后一节课放学时不执行离班检查。" />
+                            <TextBlock x:Name="ExcludedSubjectsEmptyText"
+                                       Opacity="0.65"
+                                       Text="当前档案没有可选择的课程。" />
+                            <ItemsControl x:Name="ExcludedSubjectsItemsControl">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <CheckBox Margin="0,4"
+                                                  Content="{Binding DisplayName}"
+                                                  IsChecked="{Binding IsExcluded, Mode=TwoWay}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </fa:SettingsExpanderItem.Content>
+                </fa:SettingsExpanderItem>
+            </fa:SettingsExpander>
+
+            <fa:SettingsExpander IconSource="{ci:FluentIconSource &#xE1E9;}"
+                                 Header="测试"
+                                 Description="立即检查当前开启的全部项目；没有发现项目时会显示一条测试消息。">
+                <fa:SettingsExpander.Footer>
+                    <Button Click="TestNotificationButton_OnClick"
+                            Content="发送测试提醒" />
+                </fa:SettingsExpander.Footer>
+            </fa:SettingsExpander>
+        </StackPanel>
+    </ScrollViewer>
+</ci:SettingsPageBase>

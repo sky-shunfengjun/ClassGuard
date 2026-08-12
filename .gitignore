@@ -1,0 +1,9 @@
+.tools/
+bin/
+obj/
+cipx/
+*.cipx
+TestResults/
+*.user
+*.trx
+coverage.*
